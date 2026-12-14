@@ -14,8 +14,8 @@ layout: default
         {% for career in site.career %}  
         <div class="flex flex-col items-center justify-center">
         <h2 class="text-4xl mb-12 font-display">{{ career.title }}</h2>
-        <a class="mt-8 mb-12 mx-auto bg-emerald dark:bg-forest text-white dark:text-currant text-2xl transition-all p-4 rounded-full px-8 duration-300 hover:bg-emerald-500 dark:hover:bg-forest-500" href="mailto:hr@slkone.com?subject=Applying%20for%20{{ career.title }}">
-            Apply Now <i class="fas fa-arrow-right"></i>
+        <a class="mt-8 mb-12 mx-auto bg-emerald dark:bg-forest text-white dark:text-currant text-2xl transition-all p-4 rounded-full px-8 duration-300 hover:bg-emerald-500 dark:hover:bg-forest-500" href="#application">
+            Apply now <i class="fas fa-arrow-down" aria-hidden="true"></i>
         </a>
         </div>
         <div class="rounded-xl bg-black/5 dark:bg-currant-500 p-8">
@@ -60,6 +60,11 @@ layout: default
         </div>
         {% endfor %}
     </div>
+    {% if site.career.size > 0 %}
+        <div class="mt-8">
+            {% include bridge-intake.html form=site.data.bridge_intake.application anchor="application" %}
+        </div>
+    {% endif %}
 </section>
 {% if page.why-slk %}
   {% include why-choose-slkone.html title=page.why-slk points=page.why-slk-list %}

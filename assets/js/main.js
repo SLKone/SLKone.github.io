@@ -9,9 +9,11 @@ function handleAnchorClick(e) {
     const targetId = e.target.getAttribute('href');
     
     if (targetId && targetId.startsWith('#')) {
+        const targetElement = document.querySelector(targetId);
+        // Native fragment navigation moves keyboard focus into the embedded form.
+        if (targetElement?.matches('iframe.bridge-intake')) return;
         e.preventDefault();
 
-        const targetElement = document.querySelector(targetId);
         if (targetElement) {
             const offset = window.innerWidth >= 768 ? desktopOffset : mobileOffset;
             const elementPosition = targetElement.getBoundingClientRect().top + window.scrollY;
@@ -42,7 +44,7 @@ function offsetScrollOnPageLoad() {
     if (window.location.hash) {
         const targetId = window.location.hash;
         const targetElement = document.querySelector(targetId);
-        if (targetElement) {
+        if (targetElement && !targetElement.matches('iframe.bridge-intake')) {
             // Run this after the page content is fully loaded
             const offset = window.innerWidth >= 768 ? desktopOffset : mobileOffset;
             const elementPosition = targetElement.getBoundingClientRect().top + window.scrollY;

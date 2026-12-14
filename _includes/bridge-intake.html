@@ -1,0 +1,17 @@
+{% comment %}
+  Bridge owns submission, verification, uploads and retries. Give the frame
+  its own origin for drafts and verification, but no popups or top navigation.
+  Keep this outside the site's lead capture and attribution handlers.
+{% endcomment %}
+<link rel="stylesheet" href="{{ '/assets/css/bridge-intake.css' | relative_url }}">
+<iframe
+    id="{{ include.anchor }}"
+    class="bridge-intake"
+    src="https://bridge.slk.one/surveys/view/{{ include.form.id }}?embed=1"
+    title="{{ include.form.title | escape }}"
+    width="100%" height="760"
+    loading="lazy"
+    sandbox="allow-forms allow-scripts allow-same-origin"
+    referrerpolicy="no-referrer"
+></iframe>
+<noscript><p class="px-8">Please enable JavaScript to use this form.</p></noscript>

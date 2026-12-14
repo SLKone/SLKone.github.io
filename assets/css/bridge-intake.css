@@ -1,0 +1,24 @@
+.bridge-intake {
+  display: block;
+  width: 100%;
+  max-width: 42rem;
+  height: clamp(30rem, 100svh - 7rem, 48rem);
+  margin-inline: auto;
+  scroll-margin-top: 6rem;
+  border: 0;
+}
+
+.bridge-intake:focus-visible {
+  outline: 3px solid #006548;
+  outline-offset: -3px;
+}
+
+/* The 300px verification widget needs at least 336px with Bridge's padding. */
+@media (max-width: 339px) {
+  .bridge-intake {
+    --intake-scale: 0.94;
+    width: calc(100% / var(--intake-scale));
+    transform: scale(var(--intake-scale));
+    transform-origin: top left;
+  }
+}
