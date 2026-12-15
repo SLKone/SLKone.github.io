@@ -25,18 +25,36 @@ class MainContent(HTMLParser):
 
 def check(page, anchor, survey_id):
     elements = MainContent(page).elements
-    frames = [attrs for tag, attrs in elements if tag == "iframe"]
-    assert len(frames) == 1, page
-    frame = frames[0]
-    assert frame["id"] == anchor and frame["title"].strip(), page
-    assert frame["src"] == f"https://bridge.slk.one/surveys/view/{survey_id}?embed=1", page
-    assert frame["referrerpolicy"] == "no-referrer", page
-    assert set(frame["sandbox"].split()) == {"allow-forms", "allow-scripts", "allow-same-origin"}, page
-    assert not any(tag == "form" or "data-analytics-form" in attrs for tag, attrs in elements), page
+    def attributes(tag):
+        return [attrs for name, attrs in elements if name == tag]
+
+    assert not attributes("iframe"), page
+    form, = attributes("form")
+    assert form["data-native-intake"] == survey_id and "data-analytics-form" not in form
+    assert form["action"] == f"https://bridge-api.slk.one/api/v1/forms/{survey_id}/inline"
+    assert form["method"] == "post" and form["enctype"] == "multipart/form-data"
+    assert not form.get("target")
+    assert any(item.get("id") == anchor for item in attributes("section"))
+    assert any("data-verification" in attrs for attrs in attributes("div"))
+    assert any("data-success" in attrs for attrs in attributes("div"))
+    labels = {item.get("for") for item in attributes("label")}
+    controls = attributes("input") + attributes("textarea") + attributes("select")
+    inputs = {item["name"]: item for item in controls if item.get("name") != "_gotcha"}
+    for attrs in inputs.values():
+        assert attrs["id"] in labels
+    assert "required" in inputs["name"] and inputs["email"]["type"] == "email"
+    assert "required" in inputs["email"]
     if anchor == "application":
-        links = [attrs for tag, attrs in elements if tag == "a"]
-        assert any(a.get("href") == "#application" and not a.get("target") for a in links), page
-        assert not any(a.get("href", "").startswith("mailto:hr@") for a in links), page
+        assert set(inputs) == {"name", "email", "role", "resume"}
+        assert "required" in inputs["role"]
+        assert {o["value"] for o in attributes("option")} == {"", "Consultant", "Management Consultant"}
+        assert any(i.get("type") == "file" and i["name"] == "resume" for i in controls)
+        assert any(i.get("name") == "resume" for i in attributes("textarea"))
+        assert any(a.get("href") == "#application" and not a.get("target") for a in attributes("a"))
+        assert not any(a.get("href", "").startswith("mailto:hr@") for a in attributes("a"))
+    else:
+        assert set(inputs) == {"name", "email", "message", "phone"}
+        assert "required" in inputs["message"] and "required" not in inputs["phone"]
     print(f"PASS {page}")
 
 

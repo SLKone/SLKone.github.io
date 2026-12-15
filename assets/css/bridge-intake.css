@@ -1,24 +1,74 @@
 .bridge-intake {
-  display: block;
-  width: 100%;
-  max-width: 42rem;
-  height: clamp(30rem, 100svh - 7rem, 48rem);
+  --accent: #006548;
+  --error: #a91c23;
+  --text: #161a41;
+  --surface: #fff;
+  --line: #9098a7;
+  color: var(--text);
+  max-width: 40rem;
   margin-inline: auto;
-  scroll-margin-top: 6rem;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+  scroll-margin-top: 7rem;
+  min-width: 0;
+}
+
+.bridge-intake h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.25; }
+.bridge-intake fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+.bridge-intake label:not([hidden]) { display: block; margin: 1.25rem 0 .375rem; font-weight: 600; }
+.bridge-intake .intake-help { font-size: .925rem; font-weight: 400; margin-block: .375rem; }
+.bridge-intake :is(input, textarea, select) {
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  width: 100%;
+  padding: .75rem;
+}
+.bridge-intake textarea { resize: vertical; }
+.bridge-intake input[type="file"] { padding: .625rem; }
+.bridge-intake input::file-selector-button { color: var(--accent); font-weight: 600; margin-right: .75rem; }
+.bridge-intake :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.bridge-intake [role="alert"] { color: var(--error); }
+.bridge-intake [role]:not(:empty), .bridge-intake [data-verification]:not(:empty) { margin-top: 1.25rem; }
+.bridge-intake button {
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 600;
+  padding: .8rem 1.6rem;
+  margin-top: 1.25rem;
+  border-radius: 2rem;
+}
+.bridge-intake button:enabled:hover { text-decoration: underline; }
+.bridge-intake button:disabled { opacity: .6; cursor: wait; }
+.bridge-intake [hidden] { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  .bridge-intake {
+    --text: #fff;
+    --surface: #161a41;
+    --accent: #8cdda1;
+    --error: #ffb5ba;
+    color-scheme: dark;
+  }
+}
+
+/* The provider widget has a fixed width. Keep it out of the grid's intrinsic sizing. */
+.bridge-intake [data-verification] { contain: inline-size; overflow: clip; }
+.bridge-intake [data-verification] iframe {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: 82px;
   border: 0;
 }
-
-.bridge-intake:focus-visible {
-  outline: 3px solid #006548;
-  outline-offset: -3px;
-}
-
-/* The 300px verification widget needs at least 336px with Bridge's padding. */
-@media (max-width: 339px) {
-  .bridge-intake {
-    --intake-scale: 0.94;
-    width: calc(100% / var(--intake-scale));
-    transform: scale(var(--intake-scale));
+@media (max-width: 335px) {
+  .bridge-intake [data-verification] iframe {
+    max-width: none;
+    transform: scale(.9);
     transform-origin: top left;
   }
 }
