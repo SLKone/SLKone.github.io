@@ -1,17 +1,50 @@
-{% comment %}
-  Bridge owns submission, verification, uploads and retries. Give the frame
-  its own origin for drafts and verification, but no popups or top navigation.
-  Keep this outside the site's lead capture and attribution handlers.
-{% endcomment %}
+{% assign intake = include.form %}
 <link rel="stylesheet" href="{{ '/assets/css/bridge-intake.css' | relative_url }}">
-<iframe
-    id="{{ include.anchor }}"
-    class="bridge-intake"
-    src="https://bridge.slk.one/surveys/view/{{ include.form.id }}?embed=1"
-    title="{{ include.form.title | escape }}"
-    width="100%" height="760"
-    loading="lazy"
-    sandbox="allow-forms allow-scripts allow-same-origin"
-    referrerpolicy="no-referrer"
-></iframe>
-<noscript><p class="px-8">Please enable JavaScript to use this form.</p></noscript>
+<section id="{{ include.anchor }}" class="bridge-intake" aria-labelledby="intake-heading" tabindex="-1">
+    <h2 id="intake-heading" class="font-display">{{ intake.title | escape }}</h2>
+    <form method="post" enctype="multipart/form-data" action="https://bridge-api.slk.one/api/v1/forms/{{ intake.id }}/inline" data-native-intake="{{ intake.id }}">
+        <fieldset disabled>
+            <label for="intake-name">Full name</label>
+            <input id="intake-name" name="name" autocomplete="name" maxlength="180" required>
+
+            <label for="intake-email">Email address</label>
+            <input id="intake-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+
+            {% if include.anchor == "application" %}
+            <label for="intake-role">Position</label>
+            <select id="intake-role" name="role" required>
+                <option value="">Choose a position</option>
+                {% for role in intake.roles %}
+                <option value="{{ role | escape }}"{% if page.title == role %} selected{% endif %}>{{ role | escape }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="intake-file">Résumé</label>
+            <p class="intake-help" id="resume-help">Upload a PDF or Word document up to 10 MB, or paste your résumé below.</p>
+            <input id="intake-file" type="file" name="resume" accept=".pdf,.doc,.docx" aria-describedby="resume-help">
+            <label for="intake-resume">Or paste your résumé</label>
+            <textarea id="intake-resume" name="resume" rows="5" aria-describedby="resume-help"></textarea>
+            {% else %}
+            <label for="intake-phone">Phone <span class="intake-help">(optional)</span></label>
+            <input id="intake-phone" name="phone" type="tel" autocomplete="tel" maxlength="60">
+
+            <label for="intake-message">What would you like to discuss?</label>
+            <textarea id="intake-message" name="message" rows="6" maxlength="10000" required aria-describedby="message-help"></textarea>
+            <p id="message-help" class="intake-help">Please leave out confidential details.</p>
+            {% endif %}
+
+            <label hidden>Leave this blank<input name="_gotcha" tabindex="-1" autocomplete="off"></label>
+            <div data-verification></div>
+            <p role="alert" tabindex="-1"></p>
+            <button type="button" data-retry hidden>Retry verification</button>
+            <button type="submit">{{ intake.submit }}</button>
+        </fieldset>
+        <p role="status"></p>
+        <noscript>Enable JavaScript to verify and send this form.</noscript>
+    </form>
+    <div data-success hidden>
+        <p role="status" tabindex="-1">{{ intake.confirmation }}</p>
+        <button type="button" data-again>{{ intake.again }}</button>
+    </div>
+</section>
+<script src="{{ '/assets/js/bridge-intake.js' | relative_url }}" defer></script>

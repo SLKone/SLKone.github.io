@@ -10,8 +10,8 @@ function handleAnchorClick(e) {
     
     if (targetId && targetId.startsWith('#')) {
         const targetElement = document.querySelector(targetId);
-        // Native fragment navigation moves keyboard focus into the embedded form.
-        if (targetElement?.matches('iframe.bridge-intake')) return;
+        // Keep fragment navigation and keyboard focus on the intake section.
+        if (targetElement?.matches('.bridge-intake')) return;
         e.preventDefault();
 
         if (targetElement) {
@@ -44,7 +44,7 @@ function offsetScrollOnPageLoad() {
     if (window.location.hash) {
         const targetId = window.location.hash;
         const targetElement = document.querySelector(targetId);
-        if (targetElement && !targetElement.matches('iframe.bridge-intake')) {
+        if (targetElement && !targetElement.matches('.bridge-intake')) {
             // Run this after the page content is fully loaded
             const offset = window.innerWidth >= 768 ? desktopOffset : mobileOffset;
             const elementPosition = targetElement.getBoundingClientRect().top + window.scrollY;

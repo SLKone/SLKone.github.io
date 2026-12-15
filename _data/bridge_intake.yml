@@ -1,6 +1,15 @@
 contact:
   id: 89b08d00-fe09-4a8f-9b7d-c111b6f2b1b2
   title: Contact SLKone
+  submit: Send inquiry
+  confirmation: Thank you. We received your inquiry.
+  again: Send another inquiry
 application:
   id: 0f62acfd-f84c-4fc6-8143-0050707b536d
   title: Apply to SLKone
+  roles:
+    - Consultant
+    - Management Consultant
+  submit: Submit application
+  confirmation: Thank you. We received your application.
+  again: Apply for another position
